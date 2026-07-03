@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mind MySelf.</title>
+<style>
+  :root {
+    --bg: #12161a;
+    --bg-glow: #1c1713;
+    --panel: #171c22;
+    --panel-edge: #232b34;
+    --ink: #e8e4dc;
+    --muted: #8a93a0;
+    --quote: #8f9cbd;
+    --ember: #c9a26b;
+    --ember-dim: #8a6f4b;
+    --bad: #c96b6b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { background: var(--bg); }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 38%, rgba(60, 44, 30, 0.35), transparent 70%),
+      radial-gradient(ellipse 90% 80% at 50% 50%, rgba(30, 36, 44, 0.5), transparent 80%),
+      var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8vh 24px 12vh;
+    overflow-x: hidden;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: rise 1.4s ease 0.2s forwards;
+  }
+
+  h1 {
+    font-weight: 200;
+    font-size: clamp(42px, 7vw, 64px);
+    letter-spacing: 0.22em;
+    text-align: center;
+    color: #d7d3ca;
+    margin-bottom: 6px;
+    opacity: 0;
+    animation: rise 1.4s ease 0.4s forwards;
+  }
+
+  .sub {
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 7vh;
+    opacity: 0;
+    animation: rise 1.4s ease 0.6s forwards;
+  }
+  .sub a { color: var(--ember); text-decoration: none; }
+
+  /* ---- the HOLD circle ---- */
+  .ritual {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    margin-bottom: 48px;
+    flex-shrink: 0;
+    opacity: 0;
+    animation: rise 1.4s ease 0.8s forwards;
+  }
+
+  .ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1.5px dashed rgba(200, 190, 175, 0.35);
+    animation: spin 60s linear infinite;
+  }
+  .ritual.summoning .ring { animation: spin 3.5s linear infinite; border-color: rgba(201, 162, 107, 0.6); }
+
+  #holdBtn {
+    position: absolute;
+    inset: 26px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    background: radial-gradient(circle at 50% 40%, #2a2118, #1a1712 70%);
+    color: #cfc5b4;
+    font-family: inherit;
+    font-size: 13px;
+    letter-spacing: 0.35em;
+    text-indent: 0.35em;
+    text-transform: uppercase;
+    box-shadow: 0 0 60px rgba(120, 90, 50, 0.15), inset 0 0 30px rgba(0,0,0,0.4);
+    transition: box-shadow 0.6s ease, transform 0.3s ease, color 0.4s ease;
+  }
+  #holdBtn:hover { box-shadow: 0 0 90px rgba(150, 110, 60, 0.28), inset 0 0 30px rgba(0,0,0,0.4); color: #efe6d5; }
+  #holdBtn:active { transform: scale(0.96); }
+  #holdBtn:focus-visible { outline: 2px solid var(--ember); outline-offset: 6px; }
+  #holdBtn:disabled { cursor: wait; color: var(--ember); animation: breathe 1.4s ease-in-out infinite; }
+
+  .whisper {
+    min-height: 22px;
+    font-size: 14px;
+    font-style: italic;
+    color: var(--quote);
+    text-align: center;
+    margin-bottom: 40px;
+    transition: opacity 0.5s ease;
+  }
+
+  .guide {
+    max-width: 460px;
+    text-align: center;
+    font-size: 17px;
+    line-height: 1.55;
+    margin-bottom: 14px;
+    opacity: 0;
+    animation: rise 1.4s ease 1s forwards;
+  }
+  .guide-quote {
+    max-width: 480px;
+    text-align: center;
+    font-style: italic;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--quote);
+    margin-bottom: 8vh;
+    opacity: 0;
+    animation: rise 1.4s ease 1.2s forwards;
+  }
+
+  /* ---- the summoned post ---- */
+  #shrine {
+    width: 100%;
+    max-width: 620px;
+    perspective: 900px;
+  }
+
+  .post {
+    background: linear-gradient(170deg, var(--panel), #141920);
+    border: 1px solid var(--panel-edge);
+    border-radius: 14px;
+    padding: 30px 32px 34px;
+    position: relative;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.45);
+    opacity: 0;
+    transform: translateY(24px) rotateX(4deg);
+    animation: materialize 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  }
+
+  .post-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #4a3d5c, #241f30);
+    border: 1px solid #3a3450;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; letter-spacing: 0.05em; color: #b8a8d8;
+    flex-shrink: 0;
+  }
+  .handle { font-size: 14px; color: var(--ink); }
+  .handle span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .stamp {
+    position: absolute;
+    top: 22px; right: 24px;
+    transform: rotate(6deg);
+    border: 2px solid var(--bad);
+    color: var(--bad);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.85;
+    background: rgba(201, 107, 107, 0.06);
+    max-width: 190px;
+    text-align: center;
+  }
+
+  .post h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    font-size: 21px;
+    line-height: 1.35;
+    margin-bottom: 12px;
+    padding-right: 120px;
+    color: #ece7de;
+  }
+
+  .excerpt {
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: var(--muted);
+    border-left: 2px solid var(--panel-edge);
+    padding-left: 14px;
+    margin-bottom: 18px;
+    font-style: italic;
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
+  .chip {
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    border: 1px solid var(--panel-edge);
+    border-radius: 999px;
+    padding: 4px 11px;
+    background: rgba(255,255,255,0.02);
+  }
+  .chip.tool { color: var(--ember); border-color: var(--ember-dim); }
+
+  .rank-label {
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .rank-label::before, .rank-label::after {
+    content: "";
+    height: 1px;
+    background: var(--panel-edge);
+    flex: 1;
+  }
+
+  .metric { margin-bottom: 14px; }
+  .metric-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+  .metric-row .score { color: var(--ember); font-variant-numeric: tabular-nums; }
+  .metric-row .score.over { color: var(--bad); }
+  .bar {
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.06);
+    overflow: hidden;
+  }
+  .bar i {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--ember-dim), var(--ember));
+    transition: width 1.2s cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  .bar i.over { background: linear-gradient(90deg, var(--ember), var(--bad)); }
+
+  .verdict {
+    margin-top: 24px;
+    font-size: 15px;
+    line-height: 1.65;
+    color: #cdc7bc;
+  }
+  .verdict strong { color: var(--ember); font-weight: 600; }
+
+  footer {
+    margin-top: 10vh;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: #5b6470;
+    text-align: center;
+    line-height: 2;
+    opacity: 0;
+    animation: rise 1.4s ease 1.5s forwards;
+  }
+
+  @keyframes rise { to { opacity: 1; transform: none; } from { opacity: 0; transform: translateY(10px); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes breathe { 0%, 100% { box-shadow: 0 0 50px rgba(150,110,60,0.15), inset 0 0 30px rgba(0,0,0,0.4); } 50% { box-shadow: 0 0 110px rgba(180,130,70,0.35), inset 0 0 30px rgba(0,0,0,0.4); } }
+  @keyframes materialize { to { opacity: 1; transform: none; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
+  }
+
+  @media (max-width: 560px) {
+    .post h2 { padding-right: 0; margin-top: 44px; }
+    .stamp { top: -14px; right: 12px; }
+    .post { padding: 26px 20px 28px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="eyebrow">In loving memory of a poster who is still alive</div>
+  <h1>Mind MySelf.</h1>
+  <div class="sub">a shout-out memorial to <a href="https://prmpted.com" target="_blank" rel="noopener">@MindDefinitive</a> of prmpted.com</div>
+
+  <div class="ritual" id="ritual">
+    <div class="ring"></div>
+    <button id="holdBtn" aria-label="Summon a post from the archive">Hold</button>
+  </div>
+
+  <div class="whisper" id="whisper" aria-live="polite"></div>
+
+  <p class="guide">Roll your shoulders back. Exhale until you are completely empty.<br>You will need the room.</p>
+  <p class="guide-quote">The mountain does not try to outlast the storm; it simply stands. @MindDefinitive does not try to outlast the character limit; he simply ignores it.</p>
+
+  <div id="shrine"></div>
+
+  <footer>
+    est. 2026 &middot; twenty-five posts &middot; zero regrets<br>
+    the API key is still hardcoded. it is load-bearing. do not touch it.
+  </footer>
+
+  <audio id="weep" src="sad-weeping-music.mp3" loop preload="auto"></audio>
+
+<script>
+const POSTS = [
+  {
+    title: "The Anatomy of a Reluctant Deluge/",
+    date: "June 29, 2026", tool: "ChatGPT", likes: 8, comments: 0,
+    excerpt: "“I quench your thirst, his distant gaze seems to whisper, like a tall glass of water that is part of a tsunami.”",
+    metrics: [
+      ["Metaphor density", 11.2],
+      ["Title punctuation integrity", 0.5],
+      ["Emotional hydration", 9.8]
+    ],
+    verdict: "The title ends in a slash. Not a stylistic slash — a <strong>stray keyboard slash</strong> that has now been memorialized forever. The description also contains raw Tailwind HTML, because the hashtags were too powerful to be contained by plain text.",
+    stamp: "F– (transcendent)"
+  },
+  {
+    title: "The Frog Choir has arrived, and attendance is mandatory. 🐸🌿",
+    date: "June 15, 2026", tool: "Midjourney", likes: 11, comments: 2,
+    excerpt: "“Five little frogs, one enchanted branch, and a whole lot of personality.”",
+    metrics: [
+      ["Frog charisma", 10],
+      ["Menace disguised as whimsy", 8.4],
+      ["Optionality of attendance", 0]
+    ],
+    verdict: "“Attendance is mandatory” is the single most threatening sentence ever attached to five pastel frogs. We attended. We were <strong>afraid not to</strong>.",
+    stamp: "10/10 frogs"
+  },
+  {
+    title: "“Tears of the Unknown Soldier” is a neo-Dada surrealist meditation on PTSD, war, identity, and silent mental suffering. Through torn typography, battlefield fragments, watchful eyes… [title continues for 452 characters]",
+    date: "June 7, 2026", tool: "ChatGPT, Grok", likes: 10, comments: 6,
+    excerpt: "The title is 452 characters long. It has a thesis, supporting evidence, and a conclusion. The description then explains the title.",
+    metrics: [
+      ["Title length (as essay)", 10],
+      ["Restraint", 0.3],
+      ["Actual emotional weight, annoyingly", 9.4]
+    ],
+    verdict: "This is a genuinely moving piece about PTSD whose <strong>title alone</strong> would be rejected by academic journals for length. The field said “title.” He heard “abstract, introduction, and acknowledgments.”",
+    stamp: "Peer reviewed"
+  },
+  {
+    title: "In an era obsessed with hyper-productivity… “Just BE.”",
+    date: "June 1, 2026", tool: "GitHub Copilot", likes: 10, comments: 8,
+    excerpt: "“A digital sanctuary disguised as a phone notification, a deliberate speed bump designed to break the relentless spell of hyper-productivity.”",
+    metrics: [
+      ["Recursion hazard", 10],
+      ["Charcoal accuracy (#12161a)", 10],
+      ["Actually kind of great, which is worse", 9.1]
+    ],
+    verdict: "You are <strong>inside this post right now</strong>. This entire memorial is built from its bones — same charcoal, same dashed circle, same breathing button. The mountain does not try to outlast the storm; it simply gets forked without credit.",
+    stamp: "You are here"
+  },
+  {
+    title: "The MindDefinitive Poetry Weaver",
+    date: "May 23, 2026", tool: "Gemini", likes: 14, comments: 6,
+    excerpt: "“Equipped with an API key that is coded into the generator. Code the generator properly.”",
+    metrics: [
+      ["Security posture", 0],
+      ["Confidence while committing crimes", 10],
+      ["“Code the generator properly” as a spec", 9.5]
+    ],
+    verdict: "He asked for the API key to be <strong>hardcoded into the generator</strong>, then, in the same breath, demanded the generator be coded “properly.” Security researchers describe the key as “exposed.” We describe it as load-bearing.",
+    stamp: "CVE pending"
+  },
+  {
+    title: "“A masterpiece of raw, psychedelic surrealism.”",
+    date: "May 25, 2026", tool: "ChatGPT", likes: 10, comments: 4,
+    excerpt: "Prompt field, verbatim: “blocked”",
+    metrics: [
+      ["Prompt transparency", 0],
+      ["Reviewing your own post in the title", 10],
+      ["Mystique", 10]
+    ],
+    verdict: "Posted a masterpiece to a <strong>prompt-sharing platform</strong> and, where the prompt goes, wrote: “blocked.” The title is a five-star review he wrote for himself, in quotation marks, citing no one.",
+    stamp: "Sealed by court"
+  },
+  {
+    title: "Something for fun and laughs and to remind yourself that you're human",
+    date: "June 28, 2026", tool: "ChatGPT, Grok, Gemini", likes: 12, comments: 6,
+    excerpt: "“Three glamorous sumo wrestlers burst into synchronized high-fashion runway choreography… with graceful limbs and sartorial defiance.”",
+    metrics: [
+      ["Sartorial defiance", 9.6],
+      ["AI models required (like a heist crew)", 3],
+      ["Poems nobody requested", 8.8]
+    ],
+    verdict: "It took <strong>three separate AI models</strong> — assembled like an Ocean's Eleven crew — to make sumo wrestlers walk a runway. Then he wrote a poem about it. The poem rhymes “silence” with “defiance.” It stays with you.",
+    stamp: "Held in couture"
+  },
+  {
+    title: "Just a hello",
+    date: "May 30, 2026", tool: "Midjourney", likes: 11, comments: 2,
+    excerpt: "“Ultra-realistic cinematic photograph… vast negative space… an out-of-focus glass of chilled white wine in the foreground… layered depth of field.”",
+    metrics: [
+      ["Casualness of the hello", 0.8],
+      ["Cinematography budget for saying hi", 9.9],
+      ["Wine glasses in focus", 0]
+    ],
+    verdict: "Most people say hello with words. MindDefinitive said it with <strong>layered depth of field</strong>, a distant motorboat, and an intentionally blurred glass of white wine. The title says “just.” Nothing here is just.",
+    stamp: "Overdressed"
+  },
+  {
+    title: "Headline of the day: They said be realistic. She said, “Bet.”",
+    date: "June 17, 2026", tool: "ChatGPT", likes: 11, comments: 0,
+    excerpt: "“Today's front page belongs to the wildly imaginative, gloriously overthinking, prompt-snatching queen of creative chaos.”",
+    metrics: [
+      ["Humility", 1.2],
+      ["Commissioning a newspaper about yourself", 10],
+      ["“Bet.”", 10]
+    ],
+    verdict: "He generated an <strong>entire newspaper front page</strong> whose only story is how imaginative the person who generated it is. Zero comments. The presses ran for no one. “Bet” remains undefeated, though.",
+    stamp: "Self-reported"
+  },
+  {
+    title: "Discussion Question: What is one thing you do, or would like to start doing, to unwind after a stressful day of school, work, or studying?",
+    date: "June 17, 2026", tool: "Discussion", likes: 9, comments: 1,
+    excerpt: "A sincere, 27-word question about mental health and rest, asked gently to an entire community.",
+    metrics: [
+      ["Wholesomeness", 10],
+      ["Community response volume", 0.5],
+      ["Irony of the silence being relaxing", 9.2]
+    ],
+    verdict: "He asked everyone how they unwind. <strong>One person answered.</strong> The ensuing silence was, in fairness, extremely unwinding. This is the only post in the archive with no crimes in it, which is why it must be included as evidence of range.",
+    stamp: "Too pure"
+  },
+  {
+    title: "A Satirical Post to get you through the day inspired by Steven Rhodes",
+    date: "May 26, 2026", tool: "Nano Banana Pro", likes: 11, comments: 3,
+    excerpt: "“One figure looks contemplatively at his letter F, while the other figure holds up his letter U… humorously highlights a spelling lesson.”",
+    metrics: [
+      ["Spelling lesson integrity", 5],
+      ["Prompt (“See explanation”)", 1],
+      ["Plausible deniability", 10]
+    ],
+    verdict: "Two cheerful retro figures hold up the letters <strong>F and U</strong>, which the description insists is “a spelling lesson.” The prompt field says “See explanation.” The explanation says see the image. The image says F U.",
+    stamp: "Educational"
+  },
+  {
+    title: "“Chromatic Restraint”",
+    date: "May 23, 2026", tool: "Nano Banana Pro", likes: 14, comments: 4,
+    excerpt: "“The tufted leather armchair and ottoman are a vivid, saturated canary yellow. The straitjacket is a bright, deep red.”",
+    metrics: [
+      ["Restraint (literal)", 10],
+      ["Restraint (chromatic)", 0],
+      ["Naming the piece a pun", 9.4]
+    ],
+    verdict: "The only restraint in this image is the <strong>straitjacket</strong>. Every color has been, quote, “intensified and multiplied.” The title is a pun so structurally sound it should be load-bearing, like the API key.",
+    stamp: "Unrestrained"
+  },
+  {
+    title: "The night before: study under siege",
+    date: "June 24, 2026", tool: "ChatGPT", likes: 13, comments: 6,
+    excerpt: "“Around him, his thoughts become symbolic figures: a devil fishing with an hourglass, a jester lost in distraction…”",
+    metrics: [
+      ["Relatable academic despair", 9.7],
+      ["Devils per study session", 7.5],
+      ["Just going to sleep instead", 0]
+    ],
+    verdict: "A student cramming the night before an exam, haunted by <strong>a devil fishing with an hourglass</strong>. Everyone who has ever crammed knows that devil personally. The one unrealistic detail: the student has only one cup of coffee.",
+    stamp: "Seen at 3am"
+  }
+];
+
+const WHISPERS = [
+  "Breathe in. The archive stirs…",
+  "Hold. A transmission approaches…",
+  "Exhale. Something surreal is coming…",
+  "Be still. The metaphors are gathering…",
+  "Center yourself. The hashtags are loading…",
+  "Soften your gaze. A title of unusual length draws near…"
+];
+
+const btn = document.getElementById("holdBtn");
+const ritual = document.getElementById("ritual");
+const whisper = document.getElementById("whisper");
+const shrine = document.getElementById("shrine");
+const weep = document.getElementById("weep");
+
+let deck = [];
+let pulls = 0;
+let musicStarted = false;
+
+document.addEventListener("click", () => {
+  if (musicStarted) return;
+  musicStarted = true;
+  weep.volume = 0.35;
+  weep.play().catch(() => { musicStarted = false; });
+}, { capture: true });
+
+function draw() {
+  if (deck.length === 0) deck = POSTS.map((_, i) => i).sort(() => Math.random() - 0.5);
+  return POSTS[deck.pop()];
+}
+
+function esc(s) {
+  const d = document.createElement("div");
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+btn.addEventListener("click", () => {
+  btn.disabled = true;
+  ritual.classList.add("summoning");
+  whisper.textContent = WHISPERS[Math.floor(Math.random() * WHISPERS.length)];
+  whisper.style.opacity = 1;
+
+  setTimeout(() => {
+    const p = draw();
+    pulls++;
+    renderPost(p);
+    btn.disabled = false;
+    btn.textContent = pulls >= POSTS.length ? "Repent" : "Again";
+    ritual.classList.remove("summoning");
+    whisper.style.opacity = 0;
+    shrine.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, 1400);
+});
+
+function renderPost(p) {
+  shrine.innerHTML = `
+    <article class="post">
+      <div class="stamp">${esc(p.stamp)}</div>
+      <div class="post-head">
+        <div class="avatar">MD</div>
+        <div class="handle">MindDefinitive<span>@minddefinitive &middot; ${esc(p.date)}</span></div>
+      </div>
+      <h2>${esc(p.title)}</h2>
+      <div class="excerpt">${esc(p.excerpt)}</div>
+      <div class="chips">
+        <span class="chip tool">${esc(p.tool)}</span>
+        <span class="chip">❤ ${p.likes} likes</span>
+        <span class="chip">💬 ${p.comments} comments</span>
+        <span class="chip">prmpted.com</span>
+      </div>
+      <div class="rank-label">The Ranking</div>
+      ${p.metrics.map(([label, score]) => `
+        <div class="metric">
+          <div class="metric-row">
+            <span>${esc(label)}</span>
+            <span class="score ${score > 10 ? "over" : ""}">${score} / 10</span>
+          </div>
+          <div class="bar"><i class="${score > 10 ? "over" : ""}" data-w="${Math.min(score / 10 * 100, 100)}"></i></div>
+        </div>`).join("")}
+      <p class="verdict">${p.verdict}</p>
+    </article>`;
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    shrine.querySelectorAll(".bar i").forEach(el => { el.style.width = el.dataset.w + "%"; });
+  }));
+}
+</script>
+</body>
+</html>
