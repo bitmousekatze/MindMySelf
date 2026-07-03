@@ -278,6 +278,31 @@
   }
   .verdict strong { color: var(--ember); font-weight: 600; }
 
+  .visit {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 24px;
+    padding: 10px 20px;
+    border: 1px solid var(--ember-dim);
+    border-radius: 999px;
+    background: rgba(201, 162, 107, 0.06);
+    color: var(--ember);
+    font-family: inherit;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background 0.3s ease, box-shadow 0.3s ease, color 0.3s ease;
+  }
+  .visit:hover {
+    background: rgba(201, 162, 107, 0.14);
+    box-shadow: 0 0 30px rgba(150, 110, 60, 0.2);
+    color: #e8d5b5;
+  }
+  .visit:focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; }
+  .visit span { font-size: 14px; }
+
   footer {
     margin-top: 10vh;
     font-size: 12px;
@@ -333,6 +358,7 @@
 <script>
 const POSTS = [
   {
+    id: "460b81d9-58d6-472d-88a4-f616c8070b82",
     title: "The Anatomy of a Reluctant Deluge/",
     date: "June 29, 2026", tool: "ChatGPT", likes: 8, comments: 0,
     excerpt: "“I quench your thirst, his distant gaze seems to whisper, like a tall glass of water that is part of a tsunami.”",
@@ -345,6 +371,7 @@ const POSTS = [
     stamp: "F– (transcendent)"
   },
   {
+    id: "e4f3750c-4dcb-4626-b26f-ca8f1c20009d",
     title: "The Frog Choir has arrived, and attendance is mandatory. 🐸🌿",
     date: "June 15, 2026", tool: "Midjourney", likes: 11, comments: 2,
     excerpt: "“Five little frogs, one enchanted branch, and a whole lot of personality.”",
@@ -357,6 +384,7 @@ const POSTS = [
     stamp: "10/10 frogs"
   },
   {
+    id: "8fb02b01-8618-47b2-a635-c6a0f92d2601",
     title: "“Tears of the Unknown Soldier” is a neo-Dada surrealist meditation on PTSD, war, identity, and silent mental suffering. Through torn typography, battlefield fragments, watchful eyes… [title continues for 452 characters]",
     date: "June 7, 2026", tool: "ChatGPT, Grok", likes: 10, comments: 6,
     excerpt: "The title is 452 characters long. It has a thesis, supporting evidence, and a conclusion. The description then explains the title.",
@@ -369,6 +397,7 @@ const POSTS = [
     stamp: "Peer reviewed"
   },
   {
+    id: "85e0514f-f9a7-4013-91d8-978555a71142",
     title: "In an era obsessed with hyper-productivity… “Just BE.”",
     date: "June 1, 2026", tool: "GitHub Copilot", likes: 10, comments: 8,
     excerpt: "“A digital sanctuary disguised as a phone notification, a deliberate speed bump designed to break the relentless spell of hyper-productivity.”",
@@ -381,6 +410,7 @@ const POSTS = [
     stamp: "You are here"
   },
   {
+    id: "3ed0e4d9-f5ea-4d8d-8414-7422d615523a",
     title: "The MindDefinitive Poetry Weaver",
     date: "May 23, 2026", tool: "Gemini", likes: 14, comments: 6,
     excerpt: "“Equipped with an API key that is coded into the generator. Code the generator properly.”",
@@ -393,6 +423,7 @@ const POSTS = [
     stamp: "CVE pending"
   },
   {
+    id: "8cd6f522-7cb8-426a-97a2-c718c711a60c",
     title: "“A masterpiece of raw, psychedelic surrealism.”",
     date: "May 25, 2026", tool: "ChatGPT", likes: 10, comments: 4,
     excerpt: "Prompt field, verbatim: “blocked”",
@@ -405,6 +436,7 @@ const POSTS = [
     stamp: "Sealed by court"
   },
   {
+    id: "834b20ed-d9f5-4539-9d22-fc840e732559",
     title: "Something for fun and laughs and to remind yourself that you're human",
     date: "June 28, 2026", tool: "ChatGPT, Grok, Gemini", likes: 12, comments: 6,
     excerpt: "“Three glamorous sumo wrestlers burst into synchronized high-fashion runway choreography… with graceful limbs and sartorial defiance.”",
@@ -417,6 +449,7 @@ const POSTS = [
     stamp: "Held in couture"
   },
   {
+    id: "46c5a180-a534-4272-b55f-b25cb5d5bd54",
     title: "Just a hello",
     date: "May 30, 2026", tool: "Midjourney", likes: 11, comments: 2,
     excerpt: "“Ultra-realistic cinematic photograph… vast negative space… an out-of-focus glass of chilled white wine in the foreground… layered depth of field.”",
@@ -429,6 +462,7 @@ const POSTS = [
     stamp: "Overdressed"
   },
   {
+    id: "bf76a9a1-b170-4efc-aba3-7c707f9f9c2e",
     title: "Headline of the day: They said be realistic. She said, “Bet.”",
     date: "June 17, 2026", tool: "ChatGPT", likes: 11, comments: 0,
     excerpt: "“Today's front page belongs to the wildly imaginative, gloriously overthinking, prompt-snatching queen of creative chaos.”",
@@ -441,6 +475,7 @@ const POSTS = [
     stamp: "Self-reported"
   },
   {
+    id: "89d0524b-2cd6-4286-a864-0288debf0326",
     title: "Discussion Question: What is one thing you do, or would like to start doing, to unwind after a stressful day of school, work, or studying?",
     date: "June 17, 2026", tool: "Discussion", likes: 9, comments: 1,
     excerpt: "A sincere, 27-word question about mental health and rest, asked gently to an entire community.",
@@ -453,6 +488,7 @@ const POSTS = [
     stamp: "Too pure"
   },
   {
+    id: "1a7cd6e5-4e8a-4362-a983-1fd43d6564da",
     title: "A Satirical Post to get you through the day inspired by Steven Rhodes",
     date: "May 26, 2026", tool: "Nano Banana Pro", likes: 11, comments: 3,
     excerpt: "“One figure looks contemplatively at his letter F, while the other figure holds up his letter U… humorously highlights a spelling lesson.”",
@@ -465,6 +501,7 @@ const POSTS = [
     stamp: "Educational"
   },
   {
+    id: "f04164af-b31d-4eb0-9dce-f691be52eaff",
     title: "“Chromatic Restraint”",
     date: "May 23, 2026", tool: "Nano Banana Pro", likes: 14, comments: 4,
     excerpt: "“The tufted leather armchair and ottoman are a vivid, saturated canary yellow. The straitjacket is a bright, deep red.”",
@@ -477,6 +514,7 @@ const POSTS = [
     stamp: "Unrestrained"
   },
   {
+    id: "74f15203-062e-4875-9b94-225a28a4f5e3",
     title: "The night before: study under siege",
     date: "June 24, 2026", tool: "ChatGPT", likes: 13, comments: 6,
     excerpt: "“Around him, his thoughts become symbolic figures: a devil fishing with an hourglass, a jester lost in distraction…”",
@@ -571,6 +609,7 @@ function renderPost(p) {
           <div class="bar"><i class="${score > 10 ? "over" : ""}" data-w="${Math.min(score / 10 * 100, 100)}"></i></div>
         </div>`).join("")}
       <p class="verdict">${p.verdict}</p>
+      <a class="visit" href="https://prmpted.com/post/${p.id}" target="_blank" rel="noopener">Visit the evidence <span>↗</span></a>
     </article>`;
 
   requestAnimationFrame(() => requestAnimationFrame(() => {
